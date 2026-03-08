@@ -1,0 +1,127 @@
+//hihi
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>8A Gift for Mrs. Nga</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #fff0f5; font-family: 'Segoe UI', Arial, sans-serif; touch-action: none; }
+        canvas { display: block; background: linear-gradient(#ffe6f2, #fff); }
+        #ui { position: absolute; top: 15px; width: 100%; text-align: center; color: #d81b60; font-size: 20px; font-weight: bold; pointer-events: none; text-shadow: 1px 1px 2px white; }
+        #win-screen { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 20px; box-shadow: 0 0 30px rgba(255, 51, 133, 0.3); text-align: center; width: 85%; z-index: 100; border: 3px solid #ff3385; }
+        button { background: #ff3385; color: white; border: none; padding: 12px 25px; border-radius: 10px; font-size: 16px; cursor: pointer; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div id="ui">🎁 Điểm của cô: <span id="score">0</span> / 100</div>
+    
+    <div id="win-screen" id="winScreen">
+        <h2 style="color: #ff3385;">🎉 CHIẾN THẮNG RỒI! 🎉</h2>
+        <p id="finalMsg" style="font-size: 18px; color: #444; line-height: 1.5;"></p>
+        <button onclick="location.reload()">Chơi lại từ đầu</button>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const winScreen = document.getElementById('win-screen');
+        const finalMsg = document.getElementById('finalMsg');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let score = 0;
+        let gameOver = false;
+        const items = [];
+        const basket = { x: canvas.width / 2 - 50, y: canvas.height - 120, w: 110, h: 70 };
+        const emojis = ["🌹", "🌸", "💐", "💖", "✨", "🎁"];
+
+        function moveHandler(e) {
+            if (gameOver) return;
+            let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            basket.x = clientX - basket.w / 2;
+            if (basket.x < 0) basket.x = 0;
+            if (basket.x > canvas.width - basket.w) basket.x = canvas.width - basket.w;
+        }
+        window.addEventListener('touchmove', moveHandler, { passive: false });
+        window.addEventListener('mousemove', moveHandler);
+
+        function createItem() {
+            if (gameOver) return;
+            items.push({
+                x: Math.random() * (canvas.width - 40),
+                y: -50,
+                speed: 3 + Math.random() * 4,
+                icon: emojis[Math.floor(Math.random() * emojis.length)]
+            });
+        }
+
+        function drawBasket() {
+            ctx.fillStyle = "#8b4513";
+            ctx.beginPath();
+            ctx.moveTo(basket.x, basket.y);
+            ctx.lineTo(basket.x + basket.w, basket.y);
+            ctx.lineTo(basket.x + basket.w - 15, basket.y + basket.h);
+            ctx.lineTo(basket.x + 15, basket.y + basket.h);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.fillStyle = "white";
+            ctx.font = "bold 14px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("CLASS 8A", basket.x + basket.w/2, basket.y + 40);
+        }
+
+        function update() {
+            if (gameOver) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawBasket();
+
+            for (let i = items.length - 1; i >= 0; i--) {
+                let it = items[i];
+                it.y += it.speed;
+                
+                ctx.font = "40px Arial";
+                ctx.textAlign = "left";
+                ctx.fillText(it.icon, it.x, it.y);
+
+                // Va chạm
+                if (it.y > basket.y && it.y < basket.y + basket.h && it.x > basket.x - 20 && it.x < basket.x + basket.w) {
+                    score++;
+                    scoreEl.innerText = score;
+                    items.splice(i, 1);
+                    
+                    // Các mốc thoại của Hoàng Minh
+                    if (score === 10) {
+                        alert("Cô còn đang non nhoá!");
+                    } else if (score === 20) {
+                        alert("Nếu mà chơi đến đây thì cô chứ cs thưởng mô");
+                    } else if (score === 50) {
+                        alert("Phần quà của cô là iPhone 17 Pro Max nhá nhưng chơi đến 100 điểm sẽ cs bất ngờ");
+                    } else if (score === 100) {
+                        gameOver = true;
+                        finalMsg.innerText = "Ôi thôi check, e đã đc 1 căn villa ràu thôi đừng chơi nữa!";
+                        winScreen.style.display = 'block';
+                    }
+                } else if (it.y > canvas.height) {
+                    items.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        setInterval(createItem, 700);
+        update();
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            basket.y = canvas.height - 120;
+        });
+    </script>
+</body>
+</html>
